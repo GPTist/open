@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 自动化远程赚美元 · 实操方案大全</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --bg-soft:#121a33;
+    --card:#16203f;
+    --card-2:#1b2750;
+    --line:#27345e;
+    --text:#e8ecf7;
+    --muted:#9aa6c7;
+    --accent:#5b8cff;
+    --accent-2:#22d3a6;
+    --warn:#ffb454;
+    --danger:#ff6b81;
+    --chip:#223065;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#1a2a55 0,transparent 60%),
+               radial-gradient(900px 500px at -10% 10%,#15214a 0,transparent 55%),
+               var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+  header.hero{
+    text-align:center;
+    padding:46px 20px 28px;
+  }
+  .badge{
+    display:inline-block;font-size:13px;letter-spacing:.5px;color:var(--accent-2);
+    background:rgba(34,211,166,.1);border:1px solid rgba(34,211,166,.3);
+    padding:6px 14px;border-radius:999px;margin-bottom:18px;
+  }
+  h1{
+    font-size:38px;line-height:1.2;margin:0 0 14px;
+    background:linear-gradient(90deg,#fff,#bcd0ff 60%,#7fe9cf);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{color:var(--muted);font-size:16px;max-width:760px;margin:0 auto}
+  .meta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:12px 18px;min-width:120px;
+  }
+  .stat b{display:block;font-size:22px;color:#fff}
+  .stat span{font-size:12px;color:var(--muted)}
+
+  .controls{
+    display:flex;gap:12px;flex-wrap:wrap;align-items:center;
+    margin:30px 0 18px;
+  }
+  .search{
+    flex:1;min-width:220px;display:flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;
+  }
+  .search input{
+    border:0;background:transparent;color:var(--text);width:100%;font-size:15px;outline:none;
+  }
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .fbtn{
+    cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:9px 14px;border-radius:999px;font-size:13.5px;transition:.15s;user-select:none;
+  }
+  .fbtn:hover{color:#fff;border-color:var(--accent)}
+  .fbtn.active{background:linear-gradient(90deg,var(--accent),#7aa2ff);color:#fff;border-color:transparent}
+
+  .table-card{
+    background:linear-gradient(180deg,var(--bg-soft),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+  }
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  thead th{
+    text-align:left;padding:16px 16px;color:var(--muted);font-weight:600;font-size:13px;
+    text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.02);
+    border-bottom:1px solid var(--line);position:sticky;top:0;
+  }
+  tbody tr{border-bottom:1px solid rgba(39,52,94,.6);cursor:pointer;transition:.15s}
+  tbody tr:hover{background:rgba(91,140,255,.08)}
+  tbody td{padding:15px 16px;vertical-align:middle}
+  .m-name{font-weight:700;color:#fff;font-size:15px}
+  .m-name small{display:block;color:var(--muted);font-weight:400;font-size:12.5px;margin-top:3px}
+  .chip{
+    display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;
+    background:var(--chip);color:#cdd8ff;border:1px solid var(--line);white-space:nowrap;
+  }
+  .chip.ai{background:rgba(91,140,255,.15);color:#a9c2ff;border-color:rgba(91,140,255,.4)}
+  .chip.passive{background:rgba(34,211,166,.13);color:#8df0d6;border-color:rgba(34,211,166,.35)}
+  .chip.future{background:rgba(189,147,255,.14);color:#d6bcff;border-color:rgba(189,147,255,.4)}
+  .dots{display:flex;gap:4px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#2c3b6b}
+  .dot.on{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+  .income{font-weight:700;color:#bdf3e2}
+  .cat-pill{font-size:11.5px;color:var(--muted)}
+  .open-hint{color:var(--accent);font-size:12.5px;white-space:nowrap}
+
+  /* modal */
+  .overlay{
+    position:fixed;inset:0;background:rgba(5,8,18,.72);backdrop-filter:blur(6px);
+    display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto;
+  }
+  .overlay.show{display:flex}
+  .modal{
+    width:100%;max-width:820px;background:linear-gradient(180deg,var(--card-2),var(--card));
+    border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+    animation:pop .2s ease;
+  }
+  @keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .modal-head{
+    padding:24px 26px;border-bottom:1px solid var(--line);position:relative;
+  }
+  .modal-head h2{margin:0 0 6px;font-size:24px;color:#fff}
+  .modal-head p{margin:0;color:var(--muted);font-size:14px}
+  .close{
+    position:absolute;top:18px;right:20px;width:36px;height:36px;border-radius:10px;
+    border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:20px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .close:hover{color:#fff;border-color:var(--danger)}
+  .modal-body{padding:22px 26px 30px}
+  .kv{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .kv .box{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex:1;min-width:120px}
+  .kv .box span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:3px}
+  .kv .box b{font-size:14.5px;color:#fff}
+  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--accent-2);margin:22px 0 12px}
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+  ol.steps li{
+    counter-increment:s;position:relative;padding:0 0 16px 44px;
+  }
+  ol.steps li::before{
+    content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#08122b;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  ol.steps li::after{
+    content:"";position:absolute;left:14px;top:34px;bottom:6px;width:2px;background:var(--line);
+  }
+  ol.steps li:last-child::after{display:none}
+  ol.steps li b{color:#fff}
+  ol.steps li p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+  .tools .t{font-size:12px;background:var(--chip);border:1px solid var(--line);color:#cdd8ff;padding:3px 9px;border-radius:7px}
+  .note{
+    margin-top:18px;background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);
+    border-radius:12px;padding:12px 16px;font-size:13.5px;color:#ffd9a8;
+  }
+  .note.risk{background:rgba(255,107,129,.08);border-color:rgba(255,107,129,.32);color:#ffb3bf}
+  .empty{padding:50px;text-align:center;color:var(--muted)}
+  footer{margin-top:36px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+  footer a{color:var(--accent);text-decoration:none}
+  .disclaimer{
+    margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 20px;font-size:13px;color:var(--muted);
+  }
+  @media(max-width:720px){
+    h1{font-size:28px}
+    .hide-sm{display:none}
+    .modal-body{padding:18px}
+    thead th,tbody td{padding:12px 10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">面向 IT 背景 · AI 驱动 · 远程自动化收美元</div>
+    <h1>AI 自动化远程赚美元 · 实操方案大全</h1>
+    <p class="sub">精选 <b>20</b> 个当下可立即落地与面向未来的自动赚钱方案。每个方案点击即可查看完整的「工具 → 搭建 → 引流 → 变现 → 自动化」落地步骤。按你的技能与时间投入挑选组合。</p>
+    <div class="meta-row">
+      <div class="stat"><b>20</b><span>实操方案</span></div>
+      <div class="stat"><b>6</b><span>赛道分类</span></div>
+      <div class="stat"><b>USD</b><span>收款币种</span></div>
+      <div class="stat"><b>IT</b><span>背景适配</span></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search">
+      <span>🔍</span>
+      <input id="q" type="text" placeholder="搜索方案 / 工具 / 关键词，如：SaaS、爬虫、YouTube、量化…">
+    </div>
+  </div>
+  <div class="filters" id="filters">
+    <span class="fbtn active" data-f="all">全部</span>
+    <span class="fbtn" data-f="内容流量">内容与流量</span>
+    <span class="fbtn" data-f="产品SaaS">产品与SaaS</span>
+    <span class="fbtn" data-f="服务外包">服务与外包</span>
+    <span class="fbtn" data-f="电商实物">电商与实物</span>
+    <span class="fbtn" data-f="金融投资">金融投资(高风险)</span>
+    <span class="fbtn" data-f="未来趋势">未来趋势</span>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>方案</th>
+          <th class="hide-sm">分类</th>
+          <th class="hide-sm">自动化程度</th>
+          <th class="hide-sm">上手难度</th>
+          <th>月收入潜力(USD)</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="empty" style="display:none">没有匹配的方案，换个关键词试试。</div>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ <b>免责声明：</b>本页面仅为信息与思路整理，不构成投资、税务或法律建议。收入潜力为公开案例的参考范围，并非承诺。金融/加密类方案存在本金亏损风险，请用可承受损失的资金小额验证。跨境收款请遵守当地法律与税务申报要求（如美国 1099、个人外汇结汇规定等）。
+  </div>
+
+  <footer>
+    收款工具参考：<a href="https://wise.com" target="_blank" rel="noopener">Wise</a> · <a href="https://www.payoneer.com" target="_blank" rel="noopener">Payoneer</a> · <a href="https://stripe.com" target="_blank" rel="noopener">Stripe</a>（需海外主体）· PayPal · 加密稳定币(USDT/USDC)<br>
+    建议组合：先用「服务/接单」赚现金流 → 沉淀为「产品/SaaS」做被动收入 → 用「内容/SEO」做免费流量飞轮。
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <button class="close" id="close">×</button>
+      <h2 id="m-title"></h2>
+      <p id="m-desc"></p>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+/* ============ 数据：20 个方案 ============ */
+const DATA = [
+{
+  id:1, cat:"内容流量", catLabel:"内容与流量", tags:["ai","passive"],
+  name:"AI SEO 内容站 / 利基博客",
+  brief:"批量生产SEO文章，靠Google自然流量 + 广告/联盟变现",
+  auto:4, diff:2, income:"$500 – $8,000",
+  desc:"用 AI 大批量产出高质量利基文章，靠 Google 搜索自然流量获客，通过展示广告(Ezoic/Mediavine)与联盟营销变现，是 IT 人最经典的被动收入飞轮。",
+  meta:{启动成本:"$50–200/年(域名+主机)", 见效速度:"3–8个月", 收款:"广告联盟自动打款", 风险:"低(谷歌算法波动)"},
+  tools:["WordPress / Astro","Ahrefs / Semrush / 站长工具","ChatGPT / Claude","SurferSEO","Cloudflare"],
+  steps:[
+    {t:"选利基与关键词", p:"用 Ahrefs/Semrush 找「搜索量中等、竞争度KD<20、有商业意图」的细分领域(如某类软件评测、某爱好教程)。导出 200+ 长尾关键词建内容地图。"},
+    {t:"搭建站点", p:"买域名(Namecheap)+主机(Hostinger/Vercel)，装 WordPress 或用 Astro 静态站。配置 Cloudflare CDN 与基础 SEO 插件(Rank Math)。"},
+    {t:"AI 批量产出", p:"用 ChatGPT/Claude 按「标题→大纲→正文→FAQ」流水线生成，务必人工校对+加入第一手观点/截图，避免纯AI被降权。SurferSEO 做关键词覆盖优化。"},
+    {t:"建立内容自动化流水线", p:"用 Make/n8n 把『关键词表→AI生成→入库草稿』串起来，每天定时发布 1–3 篇。配图用 AI 生成或 Unsplash。"},
+    {t:"获取外链与权重", p:"通过 Guest Post、HARO/Connectively 记者求助、行业目录提交建立外链，提升域名权威度。"},
+    {t:"变现", p:"流量起来后申请 Google AdSense(早期)→ 满 1万/5万月访问后升级 Ezoic/Mediavine(RPM更高)。同时插入 Amazon Associates / 软件联盟链接。"},
+    {t:"放大与退出", p:"单站跑通后复制到多个利基。成熟站可在 Flippa/Empire Flippers 以 30–45倍月利润出售套现。"}
+  ],
+  note:"谷歌近年打击纯AI内容，关键是『AI提效+人工增加独特价值(经验/数据/原创图)』。"
+},
+{
+  id:2, cat:"产品SaaS", catLabel:"产品与SaaS", tags:["ai"],
+  name:"Micro-SaaS 微型订阅软件",
+  brief:"做一个解决具体痛点的小工具，按月订阅收费",
+  auto:4, diff:4, income:"$1,000 – $30,000+",
+  desc:"针对一个细分痛点(如某平台的数据导出、自动化报表、AI总结)做一个小而美的订阅制工具。IT 背景最大优势赛道，MRR(月经常性收入)可持续复利。",
+  meta:{启动成本:"$100–500", 见效速度:"1–4个月出首单", 收款:"Stripe/Paddle 自动订阅", 风险:"中(获客难)"},
+  tools:["Next.js / Supabase","Stripe / Paddle / Lemon Squeezy","OpenAI API","Vercel","Cursor"],
+  steps:[
+    {t:"找痛点(最关键)", p:"在 Reddit、IndieHackers、X、相关社区找『有人反复抱怨且愿意付费』的小问题。优先选你自己也用得到的工具。"},
+    {t:"最小可行产品 MVP", p:"用 Next.js+Supabase+Cursor 快速开发核心功能(只做一件事做到极致)。1–2周上线，不要追求完美。"},
+    {t:"接入支付与订阅", p:"用 Paddle/Lemon Squeezy(自带MoR代收全球税)或 Stripe，设置 $9–49/月 的订阅层级，加 7 天试用。"},
+    {t:"冷启动获客", p:"发布到 Product Hunt、Reddit 对应板块、IndieHackers、X 公开构建(build in public)。写教程文章做 SEO。"},
+    {t:"用 AI 做差异化", p:"集成 OpenAI/Claude API 加入『AI总结/AI生成/智能推荐』功能，作为提价卖点。"},
+    {t:"自动化运营", p:"用 Stripe 自动续费、Webhook 自动开通权限、Crisp/邮件自动化做客服与挽留，做到近乎无人值守。"},
+    {t:"扩张", p:"根据用户反馈迭代，做年付优惠提升现金流，做联盟分销让用户帮你卖。"}
+  ],
+  note:"目标是稳定 MRR。100个付费用户 × $30/月 = $3000/月被动收入，复利可观。"
+},
+{
+  id:3, cat:"产品SaaS", catLabel:"产品与SaaS", tags:["ai"],
+  name:"GPT 套壳 / AI 应用产品",
+  brief:"包装大模型API成垂直AI工具，订阅或按量收费",
+  auto:4, diff:3, income:"$500 – $20,000",
+  desc:"把 OpenAI/Claude/Gemini 的能力封装成某个垂直场景的好用产品(如AI简历、AI法律文书、AI论文润色、AI客服)，靠场景+体验+品牌赚差价。",
+  meta:{启动成本:"$100–300 + API费用", 见效速度:"2–6周", 收款:"Stripe/订阅/积分制", 风险:"中(同质化竞争)"},
+  tools:["OpenAI/Claude/Gemini API","Next.js","Vercel AI SDK","Stripe","Clerk(登录)"],
+  steps:[
+    {t:"选垂直高价值场景", p:"避开通用聊天，选『付费意愿强、结果可量化』的场景：求职、跨境电商文案、SEO、法律/医疗文书、教育。"},
+    {t:"设计提示词工程", p:"把专业 know-how 沉淀成高质量 Prompt 模板与工作流，这是套壳产品的真正护城河。"},
+    {t:"开发产品", p:"用 Vercel AI SDK + Next.js 做流式输出界面，Clerk 做登录，做积分/订阅计费防止 API 被刷爆。"},
+    {t:"控制成本", p:"按场景选模型(简单任务用便宜的mini模型)，加缓存、限流、用量上限，保证毛利。"},
+    {t:"获客", p:"做 SEO 落地页(每个场景一个关键词页)、Product Hunt、TikTok/短视频演示效果、联盟推广。"},
+    {t:"自动化与防风险", p:"订阅自动续费，监控 API 配额，做内容审核避免滥用。考虑接多家模型防止单一供应商涨价/封号。"}
+  ],
+  note:"护城河在于场景深度与品牌，纯套壳容易被官方功能覆盖，要持续叠加垂直价值。"
+},
+{
+  id:4, cat:"内容流量", catLabel:"内容与流量", tags:["ai","passive"],
+  name:"YouTube 自动化频道(免出镜)",
+  brief:"AI脚本+AI配音+剪辑，做无脸频道赚广告分成",
+  auto:3, diff:3, income:"$300 – $15,000",
+  desc:"无需出镜，用 AI 写脚本、AI 配音、素材剪辑，批量产出『知识科普/故事/榜单/冥想音乐』类视频，靠 YouTube 广告分成 + 联盟 + 带货变现。",
+  meta:{启动成本:"$50–300(工具订阅)", 见效速度:"3–9个月(过收益门槛)", 收款:"AdSense 自动打款", 风险:"中(同质化/版权)"},
+  tools:["ChatGPT(脚本)","ElevenLabs(配音)","CapCut/Premiere","Pictory/InVideo","Canva"],
+  steps:[
+    {t:"选可规模化的赛道", p:"选 CPM 高且素材易得的领域：个人理财、科技、历史故事、心理学、英语学习。避开音乐版权雷区。"},
+    {t:"内容流水线", p:"ChatGPT 写脚本 → ElevenLabs 生成配音 → Pictory/剪映自动匹配画面 → Canva 做缩略图。建立模板化批量生产。"},
+    {t:"优化缩略图与标题", p:"标题与封面决定点击率(CTR)，用 A/B 测试与 VidIQ/TubeBuddy 找关键词。"},
+    {t:"满足变现门槛", p:"达到 1000 订阅 + 4000 小时观看(或 Shorts 1000万次)后开通 YouTube Partner Program。"},
+    {t:"多元变现", p:"广告分成 + 视频描述放联盟链接 + 自有数字产品 + 频道会员。"},
+    {t:"外包+放大", p:"流程跑通后把剪辑/配音外包(Fiverr/VA)，自己只做选题与质检，复制多个频道。"}
+  ],
+  note:"YouTube 已要求标注AI内容并打击低质量量产，质量与选题独特性是存活关键。"
+},
+{
+  id:5, cat:"产品SaaS", catLabel:"产品与SaaS", tags:["passive"],
+  name:"数字产品 / 模板销售",
+  brief:"Notion模板、代码模板、Prompt包、电子书一次做永久卖",
+  auto:5, diff:1, income:"$200 – $10,000",
+  desc:"制作一次、无限销售的纯数字商品：Notion/Excel 模板、网站/代码 Boilerplate、Prompt 合集、电子书、设计资源。零边际成本，最适合被动收入。",
+  meta:{启动成本:"$0–100", 见效速度:"2–6周", 收款:"Gumroad/Lemon Squeezy 自动交付", 风险:"低"},
+  tools:["Gumroad / Lemon Squeezy","Notion","Canva","ChatGPT","Carrd(落地页)"],
+  steps:[
+    {t:"选高需求品类", p:"IT 背景优势品类：SaaS 代码模板(Next.js Starter)、自动化脚本、API集合、技术类电子书、AI Prompt 工程包。"},
+    {t:"制作产品", p:"用 AI 加速内容创作，确保实用性与完成度高于免费资源。打包成即下载即用的形式。"},
+    {t:"上架平台", p:"Gumroad / Lemon Squeezy / Payhip 一键开店，自动收款+自动发货(交付下载链接)。"},
+    {t:"做产品落地页", p:"清晰展示价值、截图、用户评价。用 Carrd/自建页面，强化购买理由。"},
+    {t:"引流", p:"在 X、Reddit、相关社区免费分享精简版引流付费完整版；做 SEO 与 YouTube 演示。"},
+    {t:"打造产品矩阵", p:"围绕同一人群出多个产品做交叉销售与捆绑包，提升客单价。"}
+  ],
+  note:"代码类 Starter(如 ShipFast 模式)可卖 $200+ 单价，IT 人天然适配。"
+},
+{
+  id:6, cat:"服务外包", catLabel:"服务与外包", tags:["ai"],
+  name:"自由职业接单(Upwork/Fiverr)",
+  brief:"用AI提效接开发/自动化/数据单子，赚现金流",
+  auto:2, diff:2, income:"$1,000 – $15,000",
+  desc:"在全球自由职业平台接编程、自动化、爬虫、AI集成类项目。IT 背景上手最快、现金流最稳，用 AI 把交付效率提高数倍。",
+  meta:{启动成本:"$0", 见效速度:"1–4周接首单", 收款:"平台托管+Payoneer/Wise", 风险:"低(时间换钱)"},
+  tools:["Upwork / Fiverr / Toptal","Contra","Cursor / Copilot","Payoneer / Wise"],
+  steps:[
+    {t:"定位高价值技能", p:"主打需求旺的方向：Web/App 开发、自动化工作流(Make/n8n/Zapier)、爬虫与数据处理、AI 集成、Shopify/WordPress 定制。"},
+    {t:"打造高转化档案", p:"专业头像+清晰标题+作品集(GitHub/Demo)+精准描述。Fiverr 上把服务产品化(Gig)。"},
+    {t:"用AI高效投标", p:"前期主动投 Upwork 提案，用 AI 起草个性化 Proposal，强调能解决对方具体问题。"},
+    {t:"AI 提效交付", p:"用 Cursor/Copilot 加速编码，把常见需求做成可复用模板，缩短交付时间提高时薪。"},
+    {t:"积累评价与提价", p:"前几单低价冲好评，攒够 5 星后逐步提价，争取转为长期客户(retainer)。"},
+    {t:"产品化升级", p:"把高频需求(如『给你网站接AI客服』)标准化成固定套餐，向半自动化服务过渡。"}
+  ],
+  note:"这是最快拿到第一笔美元的方式，可作为其他被动方案的启动资金来源。"
+},
+{
+  id:7, cat:"服务外包", catLabel:"服务与外包", tags:["ai"],
+  name:"AI 自动化解决方案服务商",
+  brief:"给中小企业搭建AI客服/工作流自动化，收建设费+月费",
+  auto:2, diff:3, income:"$2,000 – $30,000",
+  desc:"作为『AI 自动化代理(AI Agency)』，帮海外中小企业接入 AI 客服、自动化营销、内部流程机器人，收一次性搭建费 + 持续维护月费。当前最热的高客单赛道。",
+  meta:{启动成本:"$100–500", 见效速度:"2–8周签首单", 收款:"Stripe/合同/Wise", 风险:"中(需获客与销售)"},
+  tools:["n8n / Make / Zapier","OpenAI API","Voiceflow / Botpress","GoHighLevel","Airtable"],
+  steps:[
+    {t:"锁定一个垂直行业", p:"专攻一个细分(如牙医诊所、房产中介、电商品牌)，做到比通才更懂他们的流程与痛点。"},
+    {t:"打造标准化方案包", p:"做 2–3 个可复制的解决方案模板：AI 预约客服、潜客自动跟进、自动化报表。一次开发反复交付。"},
+    {t:"获客", p:"通过 LinkedIn/邮件/冷外联(cold outreach)找目标客户，用免费小演示(Loom录屏)展示价值。"},
+    {t:"按价值定价", p:"按『为客户省下/赚到多少钱』定价，而非按工时。搭建费 $1k–5k + 维护 $200–1000/月。"},
+    {t:"交付与自动化", p:"用 n8n/Make 搭建工作流，OpenAI 做智能层。交付文档+培训，后续靠月费做经常性收入。"},
+    {t:"团队化放大", p:"流程成熟后招 VA/外包交付，自己专注销售与方案设计，规模化扩张。"}
+  ],
+  note:"高客单+月费模式现金流极佳，关键在销售与获客能力，建议先从熟人/本地市场切入。"
+},
+{
+  id:8, cat:"服务外包", catLabel:"服务与外包", tags:["passive"],
+  name:"API / 数据服务(RapidAPI)",
+  brief:"把你的爬虫/算法/数据封装成API按调用量收费",
+  auto:5, diff:3, income:"$200 – $8,000",
+  desc:"把有价值的数据采集、算法或第三方能力封装成 API，上架 RapidAPI 市场，按调用量自动计费。开发者付费、被动收入、零客服压力。",
+  meta:{启动成本:"$10–100(服务器)", 见效速度:"1–3个月", 收款:"RapidAPI 自动结算", 风险:"中(数据合规)"},
+  tools:["FastAPI / Express","RapidAPI Hub","Docker","Cloud Run / Railway","Redis(缓存)"],
+  steps:[
+    {t:"找有需求的数据/能力", p:"如:某行业数据聚合、汇率/价格监控、图片处理、文本AI处理、特定网站结构化数据。"},
+    {t:"开发 API", p:"用 FastAPI/Express 写接口，做好限流、鉴权、缓存(Redis)降低成本。容器化部署到 Railway/Cloud Run。"},
+    {t:"上架 RapidAPI", p:"在 RapidAPI Hub 发布，设计免费层(引流)+ 付费阶梯(按调用量/月配额)。写清晰文档与示例。"},
+    {t:"做 SEO 与文档", p:"好的文档和示例代码是转化关键，针对开发者关键词做 SEO 引流。"},
+    {t:"监控与扩展", p:"监控用量与成本，热门接口扩容，持续上新 API 形成产品矩阵被动收入。"}
+  ],
+  note:"务必确认数据来源合法合规，避免抓取受版权/ToS 保护的内容。"
+},
+{
+  id:9, cat:"电商实物", catLabel:"电商与实物", tags:["ai","passive"],
+  name:"按需印刷 POD(Print on Demand)",
+  brief:"AI出设计图，上架T恤/海报，平台代生产代发货",
+  auto:4, diff:2, income:"$200 – $10,000",
+  desc:"用 AI(Midjourney/DALL·E)批量生成设计图，上架到 T 恤、马克杯、海报等商品。下单后平台自动印刷发货，你零库存零物流，赚设计溢价。",
+  meta:{启动成本:"$0–100", 见效速度:"1–4个月", 收款:"平台/Stripe 自动结算", 风险:"低(版权需注意)"},
+  tools:["Midjourney / Ideogram","Printful / Printify","Etsy / Amazon Merch","Shopify","Canva"],
+  steps:[
+    {t:"选利基与人群", p:"针对小众兴趣/职业/节日做设计(如程序员梗、护士、宠物品种)，竞争小、转化高。"},
+    {t:"AI 批量出图", p:"用 Midjourney/Ideogram(擅长文字)生成设计，注意版权——不要用受保护的IP/品牌。"},
+    {t:"上架销售渠道", p:"Etsy / Amazon Merch on Demand 自带流量;或用 Shopify+Printful 自建店做品牌。"},
+    {t:"接通自动履约", p:"Printful/Printify 与店铺绑定，订单自动转生产+发货,无需碰货。"},
+    {t:"批量上新+SEO", p:"用工具批量生成 listing,做好标题关键词。数量×转化是 POD 的核心打法。"},
+    {t:"投流放大爆款", p:"找到出单设计后用 Etsy Ads/Facebook 小额投放放大,复制成功品类。"}
+  ],
+  note:"版权红线最重要:严禁使用未授权的卡通/品牌/明星形象,否则下架封号。"
+},
+{
+  id:10, cat:"电商实物", catLabel:"电商与实物", tags:["ai"],
+  name:"AI 驱动 Dropshipping / 电商",
+  brief:"AI选品+AI文案+自动化店铺,无库存代发",
+  auto:3, diff:3, income:"$500 – $50,000",
+  desc:"无库存电商:从供应商一件代发,用 AI 做选品分析、商品文案、广告素材与客服,自动化运营 Shopify 店铺面向欧美市场。",
+  meta:{启动成本:"$300–1000(含广告费)", 见效速度:"1–3个月", 收款:"Stripe/PayPal/店铺", 风险:"中高(广告投入)"},
+  tools:["Shopify","AutoDS / DSers","ChatGPT(文案)","Meta/TikTok Ads","Midjourney(素材)"],
+  steps:[
+    {t:"选品", p:"用 AI 分析趋势+竞品(TikTok 热门、Sell The Trend),选『有痛点、利润≥3倍、易展示』的产品。"},
+    {t:"建店", p:"Shopify 建店,用 AI 生成产品描述、品牌名、Logo,做出专业可信的品牌感而非杂货铺。"},
+    {t:"接通供应链", p:"用 DSers/AutoDS 对接 AliExpress/CJ 供应商,订单自动同步代发,或找海外仓提速。"},
+    {t:"AI 做广告素材", p:"用 AI 生成/剪辑 TikTok、Facebook 短视频广告,小预算多素材测试找爆款。"},
+    {t:"自动化运营", p:"AI 客服(Gorgias)、邮件营销自动化(Klaviyo)、自动追单,降低人工。"},
+    {t:"放大与品牌化", p:"爆款放大投放,逐步转向私域+品牌独立站,提高复购与利润率。"}
+  ],
+  note:"需要承担广告测试成本,前期可能亏损。先用小预算验证产品再放大。"
+},
+{
+  id:11, cat:"内容流量", catLabel:"内容与流量", tags:["ai","passive"],
+  name:"付费 Newsletter / 知识订阅",
+  brief:"做垂直邮件简报,AI辅助产出,会员订阅收费",
+  auto:3, diff:2, income:"$300 – $20,000",
+  desc:"围绕一个垂直主题(如 AI 工具、跨境电商、量化)做高质量邮件简报,用 AI 提效内容生产,通过付费订阅 + 广告赞助变现。",
+  meta:{启动成本:"$0–50", 见效速度:"3–9个月", 收款:"Stripe/平台自动订阅", 风险:"低"},
+  tools:["beehiiv / Substack","ChatGPT","Twitter/X","Canva","Sparkloop(增长)"],
+  steps:[
+    {t:"选垂直主题与人群", p:"选你懂且有商业价值的领域,定位清晰(如『每周 AI 变现工具精选』)。"},
+    {t:"建立简报", p:"用 beehiiv(增长/变现工具强)或 Substack,设计模板与发布节奏(每周固定)。"},
+    {t:"AI 辅助内容", p:"用 AI 做信息搜集、初稿、摘要,你做筛选与观点提炼,保证独特价值。"},
+    {t:"涨粉", p:"X/LinkedIn 引流、推荐计划(referral)、与其他简报互推(Sparkloop)、Reddit 分享精华。"},
+    {t:"变现", p:"达到一定订阅量后:付费会员墙(独家内容)+ 广告位赞助(beehiiv Ad Network)+ 联盟推广。"},
+    {t:"自动化与扩展", p:"内容流水线化、自动欢迎序列、自动追加销售自有产品/课程。"}
+  ],
+  note:"邮箱列表是真正的资产(平台无法封),长期价值极高,越早开始越好。"
+},
+{
+  id:12, cat:"内容流量", catLabel:"内容与流量", tags:["passive"],
+  name:"在线课程 / 知识付费",
+  brief:"把你的IT技能录成课程,平台自动销售",
+  auto:4, diff:2, income:"$500 – $30,000",
+  desc:"把你的专业技能(编程、AI、自动化、云)做成体系化视频课程,上架平台或自建站自动销售,录一次卖很多次的高杠杆被动收入。",
+  meta:{启动成本:"$50–300", 见效速度:"1–4个月", 收款:"平台/Stripe 自动结算", 风险:"低"},
+  tools:["Udemy / Teachable","Gumroad","OBS(录屏)","Canva","ChatGPT(大纲)"],
+  steps:[
+    {t:"选有付费需求的主题", p:"用 Udemy 搜索量+评论验证需求。优选『学完能赚钱/找工作』的硬技能课。"},
+    {t:"设计课程大纲", p:"用 AI 帮你梳理由浅入深的模块结构,设计可落地的项目实战。"},
+    {t:"录制", p:"OBS 录屏+清晰讲解,分小节录制。AI 生成字幕、课程介绍文案与封面。"},
+    {t:"上架", p:"Udemy(自带巨大流量但分成低)做曝光 + Teachable/Gumroad(高利润)做品牌课。"},
+    {t:"引流", p:"YouTube 发免费精华片段引流付费完整版,做 SEO 与社媒。"},
+    {t:"自动化+迭代", p:"自动交付、自动答疑(AI助教/社群),根据反馈更新课程保持竞争力。"}
+  ],
+  note:"先在 Udemy 验证选题,跑通后自建站可获得 90%+ 利润与用户数据。"
+},
+{
+  id:13, cat:"内容流量", catLabel:"内容与流量", tags:["ai","passive"],
+  name:"联盟营销自动化站群",
+  brief:"做测评/比价/工具站,推荐产品赚佣金",
+  auto:4, diff:2, income:"$300 – $15,000",
+  desc:"搭建产品测评、比价、工具推荐类网站,用 AI 产出测评内容,嵌入联盟链接,用户购买你拿佣金。SaaS/软件类联盟佣金尤其丰厚(常复购分成)。",
+  meta:{启动成本:"$50–200", 见效速度:"3–8个月", 收款:"联盟平台自动打款", 风险:"低(算法/政策)"},
+  tools:["WordPress","Impact / PartnerStack / CJ","Amazon Associates","Ahrefs","ChatGPT"],
+  steps:[
+    {t:"选高佣金利基", p:"优选 SaaS/软件(经常性佣金 20–40%)、金融、主机、AI工具等高客单领域。"},
+    {t:"加入联盟计划", p:"注册 Impact、PartnerStack、CJ、ShareASale 及各软件官方联盟,拿专属链接。"},
+    {t:"做高购买意图内容", p:"针对『best X』『X vs Y』『X review』『X alternative』等关键词写测评对比,用 AI 提效+真实体验。"},
+    {t:"建立信任", p:"提供真实优缺点、截图、数据,加 affiliate 披露声明,提升转化与合规。"},
+    {t:"SEO 引流", p:"做站内SEO+外链,瞄准长尾购买意图词,自然流量转化率最高。"},
+    {t:"放大", p:"复制到多个利基/语言,加邮件列表做二次转化,优化高佣金页面。"}
+  ],
+  note:"SaaS 经常性佣金(recurring)是圣杯——推荐一次,客户续费你持续拿钱。"
+},
+{
+  id:14, cat:"产品SaaS", catLabel:"产品与SaaS", tags:["ai","passive"],
+  name:"Chrome 插件 / App 变现",
+  brief:"做解决具体需求的浏览器插件或小App,订阅+广告",
+  auto:4, diff:3, income:"$200 – $15,000",
+  desc:"开发解决具体痛点的 Chrome 扩展或移动 App(如AI网页总结、自动填表、价格追踪),通过订阅、内购或广告变现。商店自带分发流量。",
+  meta:{启动成本:"$5–125(商店开发者费)", 见效速度:"1–4个月", 收款:"Stripe/商店内购", 风险:"中(平台政策)"},
+  tools:["Chrome Extension API","React","ExtensionPay","OpenAI API","Plasmo(框架)"],
+  steps:[
+    {t:"找浏览器场景痛点", p:"用 Chrome 商店看高下载但评分低/功能缺失的品类,做更好的替代。AI增强类很热。"},
+    {t:"开发", p:"用 Plasmo 框架+React 快速开发,集成 OpenAI 做 AI 功能(总结/翻译/改写)。"},
+    {t:"加入付费", p:"用 ExtensionPay 给扩展加订阅墙,或免费+广告/内购变现。"},
+    {t:"ASO 商店优化", p:"优化名称、关键词、截图、演示视频提升商店排名与转化。"},
+    {t:"引流", p:"Product Hunt、Reddit、YouTube 演示、相关论坛分享。"},
+    {t:"迭代+矩阵", p:"根据评价快速迭代,围绕同人群做多个插件交叉导流。"}
+  ],
+  note:"注意遵守商店政策与隐私规定(尤其权限申请),违规会被下架。"
+},
+{
+  id:15, cat:"金融投资", catLabel:"金融投资(高风险)", tags:["ai"],
+  name:"量化交易机器人(高风险)",
+  brief:"开发自动化交易策略,7×24无人值守交易",
+  auto:5, diff:5, income:"波动极大/可能亏损",
+  desc:"用代码实现量化交易策略(股票/加密/外汇),回测后部署自动交易机器人 7×24 运行。IT 背景可自研,但金融市场风险极高,绝大多数策略长期不盈利。",
+  meta:{启动成本:"本金 + 服务器", 见效速度:"数月研发+长期验证", 收款:"交易盈利(不保证)", 风险:"极高(可能亏光本金)"},
+  tools:["Python / Backtrader","ccxt(交易所API)","QuantConnect","Pandas/NumPy","VPS"],
+  steps:[
+    {t:"学习基础", p:"先系统学习量化、风险管理、统计。理解『回测漂亮≠实盘赚钱』,警惕过拟合。"},
+    {t:"获取数据", p:"用交易所/券商 API、Yahoo Finance、QuantConnect 获取历史与实时行情数据。"},
+    {t:"开发与回测策略", p:"用 Backtrader/QuantConnect 实现策略并严格回测,做样本外验证、计入手续费滑点。"},
+    {t:"模拟盘验证", p:"用 paper trading 跑数月,验证实盘表现与回测一致性,再投入真金。"},
+    {t:"小额实盘", p:"用极小可承受损失的资金实盘,设硬性止损与最大回撤限制,逐步验证。"},
+    {t:"部署与监控", p:"部署到 VPS 7×24 运行,做异常告警与风控开关。持续监控,市场变化要及时停机。"}
+  ],
+  note:"⚠️ 高风险:这是投机而非『稳定赚钱』。把它当研发挑战,只用闲钱,做好亏损准备。",
+  risk:true
+},
+{
+  id:16, cat:"金融投资", catLabel:"金融投资(高风险)", tags:["passive"],
+  name:"加密被动收益(质押/DeFi,高风险)",
+  brief:"稳定币质押/流动性挖矿赚利息,需懂风险",
+  auto:5, diff:3, income:"年化 4%–15%(不保证)",
+  desc:"将稳定币(USDC/USDT)用于中心化平台理财或 DeFi 协议质押/提供流动性赚取收益。被动性强,但有平台暴雷、智能合约漏洞、脱锚等风险。",
+  meta:{启动成本:"本金", 见效速度:"即时计息", 收款:"加密钱包(稳定币)", 风险:"高(平台/合约/监管)"},
+  tools:["Coinbase / Kraken","MetaMask","Aave / Lido","DeFiLlama(查收益)","硬件钱包"],
+  steps:[
+    {t:"建立合规通道", p:"用合规交易所(Coinbase/Kraken)完成 KYC,法币换成稳定币,了解当地加密法规与税务。"},
+    {t:"理解风险", p:"明白本金无保险,平台可能暴雷(参考过往爆雷事件),DeFi 有合约风险与无常损失。"},
+    {t:"选低风险策略起步", p:"先用蓝筹协议(Aave 存款、Lido 质押 ETH)做小额,用 DeFiLlama 核实真实收益与TVL。"},
+    {t:"安全第一", p:"用硬件钱包,分散存放,警惕高收益骗局(年化几十%基本是陷阱)。"},
+    {t:"小额分散", p:"分散到多平台/协议,只投可承受全损的金额,定期提取收益。"},
+    {t:"自动复投(可选)", p:"用自动复投协议提高复利,但要权衡 gas 费与额外合约风险。"}
+  ],
+  note:"⚠️ 高风险:加密资产价格波动大、监管不确定。切勿借贷投入或 All in。",
+  risk:true
+},
+{
+  id:17, cat:"服务外包", catLabel:"服务与外包", tags:["passive"],
+  name:"开源 + 赞助 / 开放核心",
+  brief:"做有用的开源项目,靠Sponsors+企业版赚钱",
+  auto:2, diff:4, income:"$100 – $20,000",
+  desc:"打造有价值的开源工具积累影响力,通过 GitHub Sponsors、付费托管版、企业版(open-core)、付费支持变现。适合喜欢做产品的 IT 人长期路线。",
+  meta:{启动成本:"$0 + 时间", 见效速度:"6–18个月", 收款:"GitHub Sponsors/Stripe", 风险:"低(慢)"},
+  tools:["GitHub","GitHub Sponsors","Polar.sh","Docusaurus(文档)","Stripe"],
+  steps:[
+    {t:"做真正有用的工具", p:"解决开发者实际痛点,质量与文档过硬,持续维护积累 star 与口碑。"},
+    {t:"建立社区", p:"写好 README/文档,在 HN、Reddit、X 推广,回应 issue,培养贡献者与用户。"},
+    {t:"开启赞助", p:"配置 GitHub Sponsors / Polar / Open Collective,设置赞助等级与回报。"},
+    {t:"商业化模式", p:"open-core:核心开源,高级功能/托管云版/企业SSO收费;或卖优先支持与定制。"},
+    {t:"企业客户", p:"主动联系使用你项目的公司,提供付费支持合同与SLA,这是最大收入来源。"},
+    {t:"可持续运营", p:"用收入雇佣维护者,形成正循环。考虑成立公司承接商业合同。"}
+  ],
+  note:"见效慢但天花板高,很多开源项目最终变成可观的商业公司。"
+},
+{
+  id:18, cat:"服务外包", catLabel:"服务与外包", tags:["passive"],
+  name:"众包微任务 / AI 训练数据",
+  brief:"为AI公司做数据标注/代码评测,门槛低被动性一般",
+  auto:1, diff:1, income:"$100 – $4,000",
+  desc:"为 AI 公司做数据标注、模型评测、代码题解、提示词测试等远程任务。门槛低、上手快,IT/编程背景在『代码评测』类任务时薪较高。",
+  meta:{启动成本:"$0", 见效速度:"1–2周", 收款:"PayPal/Wise/Payoneer", 风险:"低(时薪有限)"},
+  tools:["Outlier / DataAnnotation","Mercor","Remotasks","Prolific","Toloka"],
+  steps:[
+    {t:"注册平台", p:"在 DataAnnotation、Outlier、Mercor 等平台注册,通过资格评估(通常含写作/编程测试)。"},
+    {t:"通过编程类筛选", p:"IT 背景重点接『代码评测、SWE 任务』,这类时薪可达 $20–40+。"},
+    {t:"批量做任务", p:"按平台派发完成标注/评测/对比任务,保证质量评分以解锁更多高价任务。"},
+    {t:"多平台并行", p:"同时挂多个平台避免单一平台任务枯竭,提高总收入稳定性。"},
+    {t:"升级为评审/管理", p:"表现好可升为质量审核/项目带队,时薪更高。"}
+  ],
+  note:"严格来说是『时间换钱』非被动,但门槛极低、随时可做,适合赚启动资金。"
+},
+{
+  id:19, cat:"未来趋势", catLabel:"未来趋势", tags:["ai","future"],
+  name:"AI Agent 即服务(AaaS)",
+  brief:"构建自主AI智能体替企业完成工作流,按成果收费",
+  auto:4, diff:4, income:"$1,000 – $50,000+(新兴)",
+  desc:"未来趋势:构建能自主完成复杂任务的 AI Agent(如自动化销售开发、自动化客服、自动化研究分析),以『按完成的工作/成果』收费。这是 2025+ 最具想象力的方向。",
+  meta:{启动成本:"$200–1000", 见效速度:"新兴(早期红利)", 收款:"Stripe/按用量/按成果", 风险:"中(技术快速演进)"},
+  tools:["LangGraph / CrewAI","OpenAI Agents SDK","n8n","Vector DB(Pinecone)","Claude/GPT"],
+  steps:[
+    {t:"选可自动化的高价值工作流", p:"找企业里『重复、规则较清晰、人力成本高』的环节(潜客挖掘、合同审查、市场调研)。"},
+    {t:"构建 Agent", p:"用 LangGraph/CrewAI/Agents SDK 搭多步骤自主智能体,接入工具调用、记忆与向量知识库。"},
+    {t:"保证可靠性", p:"加入人工复核节点、护栏(guardrails)、评测集,确保输出质量稳定可交付。"},
+    {t:"产品化与定价", p:"按『成果』定价(如每个合格销售线索 $X、每份报告 $Y),价值绑定客户ROI。"},
+    {t:"获客", p:"瞄准已在用 AI 的中小企业,用真实案例(case study)与免费试用切入。"},
+    {t:"规模化", p:"沉淀为可复用 Agent 模板,横向复制到更多客户与场景,边际成本极低。"}
+  ],
+  note:"前沿红利期:技术与最佳实践仍在演进,早入场者有先发优势,但需持续跟进。",
+  future:true
+},
+{
+  id:20, cat:"未来趋势", catLabel:"未来趋势", tags:["ai","future","passive"],
+  name:"垂直 AI 工具市场 / GPTs",
+  brief:"在AI应用商店发布工具,享受平台分发与分成",
+  auto:5, diff:2, income:"$100 – $10,000(新兴)",
+  desc:"未来趋势:随着 OpenAI GPT Store、各类 AI 应用市场成熟,把你的提示词工程/工作流封装成可分发的 AI 应用,享受平台流量与收入分成,接近纯被动。",
+  meta:{启动成本:"$0–20(ChatGPT Plus)", 见效速度:"新兴", 收款:"平台分成(逐步开放)", 风险:"中(依赖平台政策)"},
+  tools:["OpenAI GPT Store","Poe(Quora)","ChatGPT Plus","API + Actions","Zapier"],
+  steps:[
+    {t:"找垂直高频场景", p:"做某个具体职业/任务的专家级 GPT(如『SQL优化助手』『跨境客服话术生成器』)。"},
+    {t:"打磨提示词与知识库", p:"上传专业知识文件、设计强指令,接 Actions 调外部 API 增强能力,做到明显优于通用模型。"},
+    {t:"发布到市场", p:"上架 OpenAI GPT Store / Poe 等,优化名称、描述、示例提升被发现率。"},
+    {t:"引流与品牌", p:"在社媒/社区演示效果引流,把单个 GPT 与你的其他产品/订阅打通。"},
+    {t:"跟进分成与多平台", p:"关注各平台创作者分成政策,多平台分发降低单一依赖,享受流量红利。"}
+  ],
+  note:"平台分成机制仍在发展中,当前更多用作引流入口+品牌,长期变现潜力随生态成熟而增长。",
+  future:true
+}
+];
+
+/* ============ 渲染 ============ */
+const tbody=document.getElementById('tbody');
+const empty=document.getElementById('empty');
+const q=document.getElementById('q');
+let curFilter='all', curQ='';
+
+function dots(n){
+  let s='<div class="dots">';
+  for(let i=1;i<=5;i++) s+=`<span class="dot ${i<=n?'on':''}"></span>`;
+  return s+'</div>';
+}
+function tagChips(tags){
+  let map={ai:'AI',passive:'被动',future:'未来'};
+  let cls={ai:'ai',passive:'passive',future:'future'};
+  return tags.map(t=>`<span class="chip ${cls[t]}">${map[t]}</span>`).join(' ');
+}
+
+function render(){
+  let list=DATA.filter(d=>{
+    let okF = curFilter==='all' || d.cat===curFilter;
+    let okQ = !curQ || (d.name+d.brief+d.desc+(d.tools||[]).join('')).toLowerCase().includes(curQ);
+    return okF && okQ;
+  });
+  tbody.innerHTML = list.map(d=>`
+    <tr data-id="${d.id}">
+      <td>
+        <div class="m-name">${d.name} ${tagChips(d.tags)}<small>${d.brief}</small></div>
+      </td>
+      <td class="hide-sm"><span class="cat-pill">${d.catLabel}</span></td>
+      <td class="hide-sm">${dots(d.auto)}</td>
+      <td class="hide-sm">${dots(d.diff)}</td>
+      <td><span class="income">${d.income}</span></td>
+      <td><span class="open-hint">查看实操 →</span></td>
+    </tr>
+  `).join('');
+  empty.style.display = list.length? 'none':'block';
+  document.querySelectorAll('#tbody tr').forEach(tr=>{
+    tr.onclick=()=>openModal(+tr.dataset.id);
+  });
+}
+
+/* ============ 弹窗 ============ */
+const overlay=document.getElementById('overlay');
+function openModal(id){
+  const d=DATA.find(x=>x.id===id);
+  document.getElementById('m-title').textContent=d.name;
+  document.getElementById('m-desc').textContent=d.desc;
+  const kv=Object.entries(d.meta).map(([k,v])=>`<div class="box"><span>${k}</span><b>${v}</b></div>`).join('');
+  const tools=(d.tools||[]).map(t=>`<span class="t">${t}</span>`).join('');
+  const steps=d.steps.map(s=>`<li><b>${s.t}</b><p>${s.p}</p></li>`).join('');
+  const noteCls=d.risk?'note risk':'note';
+  document.getElementById('m-body').innerHTML=`
+    <div class="kv">${kv}</div>
+    <div class="section-title">推荐工具 / 平台</div>
+    <div class="tools">${tools}</div>
+    <div class="section-title">详细落地实操步骤</div>
+    <ol class="steps">${steps}</ol>
+    ${d.note?`<div class="${noteCls}">${d.note}</div>`:''}
+  `;
+  overlay.classList.add('show');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){overlay.classList.remove('show');document.body.style.overflow='';}
+document.getElementById('close').onclick=closeModal;
+overlay.onclick=e=>{if(e.target===overlay)closeModal();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* ============ 筛选/搜索 ============ */
+document.getElementById('filters').onclick=e=>{
+  if(!e.target.classList.contains('fbtn'))return;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  curFilter=e.target.dataset.f;
+  render();
+};
+q.oninput=()=>{curQ=q.value.trim().toLowerCase();render();};
+
+render();
+</script>
+</body>
+</html>
